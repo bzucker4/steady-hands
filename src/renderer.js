@@ -369,7 +369,7 @@ function draw(input) {
         ctx.lineWidth = 10; ctx.strokeStyle = '#6fd3a0'; ctx.stroke();
     }
     ctx.fillStyle = '#e9e4f0'; ctx.font = '600 16px Segoe UI, system-ui'; ctx.textAlign = 'center';
-    const label = vault.state === 'won' ? 'OPEN'
+    const label = vault.state === 'won' ? ''
         : !input.signalOk ? 'PAUSED'
         : vault.atNotch ? (input.steady ? 'LISTEN…' : 'SETTLE')
         : input.exhaling ? 'TURNING' : 'BREATHE OUT';
