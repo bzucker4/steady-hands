@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; style-src 'self'; worker-src 'self' blob:; media-src blob:; img-src 'self' data:;">
+    <title>Steady Hands</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">STEADY HANDS <span class="sub">a vault you open by staying calm</span></div>
+        <div class="topbar-right">
+            <span id="cam-indicator" class="cam cam-off" role="status">Camera off</span>
+            <button id="btn-camera-off" class="ghost" type="button" hidden>Stop camera</button>
+        </div>
+    </header>
+
+    <!-- 1. Consent ------------------------------------------------------- -->
+    <section id="screen-consent" class="screen">
+        <div class="card consent">
+            <h1>Before you pick the lock</h1>
+            <p class="lead">Steady Hands uses your webcam to read two things: your breathing and your pulse. The dial turns while you breathe out. A tumbler clicks when your pulse settles back near your own resting level. Talking wakes the guard.</p>
+
+            <h2>What happens with the camera</h2>
+            <ul>
+                <li>The camera only turns on after you press <strong>Start camera</strong>. The light on your webcam will be on while it runs.</li>
+                <li>Video frames are processed by the Presage SmartSpectra SDK running inside this app. The SDK contacts Presage to check the API key and count usage.</li>
+                <li>Steady Hands turns <strong>SDK telemetry off</strong> (<code>enableTelemetry: false</code>). Presage says its telemetry never includes video frames or vital signs.</li>
+                <li>This app saves nothing. No recordings, no readings, no scores on disk, no accounts, no analytics. Everything lives in memory and is gone when you close the window.</li>
+                <li>The camera stops when you press <strong>Stop camera</strong> (top right, always visible while it runs) or close the app.</li>
+            </ul>
+
+            <h2>What this is not</h2>
+            <p>It is a game. The pulse and breathing numbers are estimates used to move a dial. They are not medical readings and the game makes no judgement about your health.</p>
+
+            <div id="key-row" class="key-row" hidden>
+                <label for="api-key">Presage API key</label>
+                <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key (kept in memory only)">
+                <p class="fine">No <code>SMARTSPECTRA_API_KEY</code> environment variable was found. A key pasted here is held in memory for this session only.</p>
+            </div>
+
+            <label class="agree"><input type="checkbox" id="agree"> I understand and I want to use my camera for this game.</label>
+
+            <div class="actions">
+                <button id="btn-start-camera" type="button" disabled>Start camera</button>
+                <button id="btn-keyboard" class="ghost" type="button">Play with keyboard instead (no camera)</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Calibration --------------------------------------------------- -->
+    <section id="screen-calibrate" class="screen" hidden>
+        <div class="calibrate">
+            <div class="preview-wrap">
+                <video id="preview" autoplay playsinline muted></video>
+                <div id="hint" class="hint">Starting camera…</div>
+            </div>
+            <div class="card calib-card">
+                <h1 id="calib-title">Getting a clean read</h1>
+                <p id="calib-text">Sit about an arm's length from the screen, face the camera, keep your shoulders in view.</p>
+                <div class="progress"><div id="calib-bar" class="bar"></div></div>
+                <p id="calib-detail" class="fine"></p>
+                <div class="actions">
+                    <button id="btn-calib-retry" type="button" hidden>Try again</button>
+                    <button id="btn-calib-cancel" class="ghost" type="button">Back</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Game ---------------------------------------------------------- -->
+    <section id="screen-game" class="screen" hidden>
+        <div class="game">
+            <canvas id="vault" width="760" height="620" aria-label="Vault dial"></canvas>
+            <aside class="hud">
+                <div class="mini-preview"><video id="preview-mini" autoplay playsinline muted></video></div>
+                <div class="hud-block">
+                    <div class="hud-label">Breath</div>
+                    <div id="hud-breath" class="hud-value">…</div>
+                </div>
+                <div class="hud-block">
+                    <div class="hud-label">Calm</div>
+                    <div id="hud-calm" class="hud-value">…</div>
+                    <div id="hud-calm-detail" class="fine"></div>
+                </div>
+                <div class="hud-block">
+                    <div class="hud-label">Guard</div>
+                    <div class="meter"><div id="hud-alarm" class="meter-fill"></div></div>
+                </div>
+                <div class="hud-block">
+                    <div class="hud-label">Tumblers</div>
+                    <div id="hud-tumblers" class="tumblers"></div>
+                </div>
+                <div id="hud-mode" class="mode-tag"></div>
+                <p id="hud-help" class="fine"></p>
+                <div class="actions">
+                    <button id="btn-restart" class="ghost" type="button">Restart vault</button>
+                </div>
+            </aside>
+        </div>
+        <div id="toast" class="toast" hidden></div>
+    </section>
+
+    <div id="error-banner" class="error-banner" hidden></div>
+
+    <script src="./dist/renderer.bundle.js"></script>
+</body>
+</html>

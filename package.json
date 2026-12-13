@@ -1,0 +1,47 @@
+{
+  "name": "steady-hands",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A vault-cracking game you play with your breath and your calm, using the Presage SmartSpectra SDK.",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "Brian Zucker",
+  "scripts": {
+    "build:renderer": "esbuild src/renderer.js --bundle --outfile=dist/renderer.bundle.js --platform=browser --format=iife --log-level=warning",
+    "build:preload": "esbuild preload.js --bundle --outfile=dist/preload.js --platform=node --format=cjs --external:electron --log-level=warning",
+    "build": "npm run build:renderer && npm run build:preload",
+    "start": "npm run build && electron .",
+    "test": "node --test test/game.test.js test/signals.test.js",
+    "dist:win": "npm run build && electron-builder --win --x64"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "electron": "43.8.1",
+    "electron-builder": "^26.6.0",
+    "esbuild": "^0.25.0"
+  },
+  "build": {
+    "appId": "dev.atlas.steadyhands",
+    "productName": "Steady Hands",
+    "files": [
+      "main.js",
+      "index.html",
+      "styles.css",
+      "dist/**",
+      "node_modules/**",
+      "!node_modules/@smartspectra/node-sdk-*/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "extraResources": [
+        { "from": "node_modules/@smartspectra/node-sdk-win32-${arch}/", "to": "smartspectra" }
+      ]
+    },
+    "asar": true
+  }
+}
