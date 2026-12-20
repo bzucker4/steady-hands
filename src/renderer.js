@@ -17,6 +17,8 @@ function show(name) { for (const [k, el] of Object.entries(screens)) el.hidden =
 
 // ---------------------------------------------------------------- state ---
 let sdk = null;
+let chromeCamera = null;
+$('pair-url').onclick = () => $('pair-url').select();
 let apiKey = null;          // memory only
 let mode = null;            // 'camera' | 'keyboard'
 const tracker = new SignalTracker();
@@ -105,7 +107,7 @@ async function startCamera() {
     });
     sdk.on('streamAvailable', (stream) => { $('preview').srcObject = stream; $('preview-mini').srcObject = stream; });
     sdk.on('processingStatus', (s) => {
-        setCamera(s === ProcessingStatus.kRunning || s === ProcessingStatus.kStarting);
+        setCamera(!!chromeCamera || s === ProcessingStatus.kRunning || s === ProcessingStatus.kStarting);
         if (s === ProcessingStatus.kError) tracker.setValidation(false);
     });
     sdk.on('validationStatus', (code) => {
@@ -127,10 +129,33 @@ async function startCamera() {
         }[code];
         banner(friendly || `SmartSpectra error ${code}: ${message}`);
     });
+    const current = sdk;
     try {
-        await sdk.start();
+        if ($('chrome').checked) {
+            $('hint').textContent = 'Waiting for Chrome…';
+            $('calib-title').textContent = 'Connect your Chromebook camera';
+            $('calib-text').textContent = '';
+            $('calib-detail').textContent = '';
+            $('btn-calib-retry').hidden = true;
+            chromeCamera = require('./chrome').connect(window.steadyHands, url => {
+                $('pair-url').value = url;
+                $('pair-panel').hidden = false;
+            }, () => {
+                if (sdk === current) stopEverything('Chrome disconnected. Start again to reconnect.');
+            });
+            const stream = await chromeCamera.ready;
+            if (sdk !== current) return;
+            $('pair-panel').hidden = true;
+            $('pair-url').value = '';
+            $('preview').srcObject = $('preview-mini').srcObject = stream;
+            setCamera(true);
+            sdk.useMediaStream(stream);
+        }
+        await current.start();
+        if (sdk !== current) return;
         runCalibration();
     } catch (e) {
+        if (sdk !== current) return;
         banner(`Could not start the camera: ${e.message || e}`);
         await stopEverything();
     }
@@ -139,6 +164,10 @@ async function startCamera() {
 async function stopEverything(note) {
     running = false;
     calibToken++;
+    chromeCamera?.close();
+    chromeCamera = null;
+    $('pair-panel').hidden = true;
+    $('pair-url').value = '';
     const s = sdk; sdk = null;
     if (s) {
         try { await s.stop(); } catch { /* already stopped */ }

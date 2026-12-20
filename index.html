@@ -28,7 +28,7 @@
                 <li>Video frames are processed by the Presage SmartSpectra SDK running inside this app. The SDK contacts Presage to check the API key and count usage.</li>
                 <li>Steady Hands turns <strong>SDK telemetry off</strong> (<code>enableTelemetry: false</code>). Presage says its telemetry never includes video frames or vital signs.</li>
                 <li>This app saves nothing. No recordings, no readings, no scores on disk, no accounts, no analytics. Everything lives in memory and is gone when you close the window.</li>
-                <li>The camera stops when you press <strong>Stop camera</strong> (top right, always visible while it runs) or close the app.</li>
+                <li>With Chrome sharing, you can also stop in Chrome. Allow a few seconds for disconnection. The camera stops when you press <strong>Stop camera</strong> (top right, always visible while it runs) or close the app.</li>
             </ul>
 
             <h2>What this is not</h2>
@@ -40,6 +40,7 @@
                 <p class="fine">No <code>SMARTSPECTRA_API_KEY</code> environment variable was found. A key pasted here is held in memory for this session only.</p>
             </div>
 
+            <label class="agree"><input type="checkbox" id="chrome"> Chromebook • Share video from Chrome over localhost (experimental). Keep both windows visible.</label>
             <label class="agree"><input type="checkbox" id="agree"> I understand and I want to use my camera for this game.</label>
 
             <div class="actions">
@@ -58,6 +59,7 @@
             </div>
             <div class="card calib-card">
                 <h1 id="calib-title">Getting a clean read</h1>
+                <label id="pair-panel" hidden>Copy this private link into Chrome within two minutes. Press Share camera there. Keep both windows visible.<input readonly id="pair-url"></label>
                 <p id="calib-text">Sit about an arm's length from the screen, face the camera, keep your shoulders in view.</p>
                 <div class="progress"><div id="calib-bar" class="bar"></div></div>
                 <p id="calib-detail" class="fine"></p>

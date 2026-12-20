@@ -36,6 +36,9 @@ function createWindow() {
         },
     });
     bindSmartSpectraIpc(win);
+    win.webContents.on("did-start-navigation", closeBridge);
+    win.webContents.on("render-process-gone", closeBridge);
+    win.on("closed", closeBridge);
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (e) => e.preventDefault());
     win.setMenuBarVisibility(false);
@@ -63,3 +66,29 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+const { openBridge } = require('./bridge');
+let bridge;
+let generation = 0;
+function closeBridge() {
+    generation++;
+    bridge?.close();
+    bridge = null;
+}
+ipcMain.handle('sh:pair', async event => {
+    const wc = win?.webContents;
+    if (!wc || event.sender !== wc || event.senderFrame !== wc.mainFrame ||
+        wc.getURL() !== require('node:url').pathToFileURL(PAGE).href) throw Error('Invalid sender');
+    closeBridge();
+    const id = generation;
+    const session = await openBridge(
+        bytes => wc.send('sh:frame', bytes),
+        () => { if (id === generation) { closeBridge(); wc.send('sh:lost'); } }
+    );
+    if (generation !== id) { session.close(); return null; }
+    bridge = session;
+    return session.url;
+});
+ipcMain.on('sh:unpair', event => {
+    if (event.sender === win?.webContents) closeBridge();
+});

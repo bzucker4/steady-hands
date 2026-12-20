@@ -90,3 +90,14 @@ The game rules and the signal processing are pure modules tested with Node's bui
 ## License
 
 MIT for this project's code. The SmartSpectra SDK is licensed separately by Presage Technologies.
+
+### Experimental Chromebook camera bridge
+
+Desktop capture remains the default. To try ChromeOS with the Linux app installed as above:
+
+1. Enter the Presage key **only in the game** or through its environment. Confirm your account has free scans available before starting. Normal SDK usage applies.
+2. Select **Chromebook**, review consent, tick the agreement and press **Start camera**. Click the private link field to select it, copy it and paste into Chrome on the same Chromebook within two minutes. Keep the link out of recordings.
+3. Press **Share camera with Steady Hands** and allow video. Keep Chrome visible beside the game. Check the preview, complete calibration, and confirm exhaling moves the dial. Watch for persistent Paused with Good read. JPEG compression and low frame rates may affect measurements.
+4. Press **Stop camera** in either window. Verify the camera light goes out. Close the Chrome tab if necessary. For a fresh link, restart pairing. Uncheck Chromebook for desktop capture.
+
+Chrome sends video-only JPEG frames through a temporary loopback HTTP listener to Electron. No relay, file storage or microphone. The pairing token is a short-lived secret. Chrome may retain browser history or camera permission. On lost frames the app disconnects after five seconds. Chrome must be able to reach Linux via localhost. If pairing fails, check that Linux is awake and use a fresh link. Do not expose the port to your network. ChromeOS forwarding and real sensor quality still require device testing.
