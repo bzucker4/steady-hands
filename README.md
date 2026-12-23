@@ -79,13 +79,16 @@ The game rules and the signal processing are pure modules tested with Node's bui
 
 - **Camera use is opt-in.** The camera starts only after you tick the consent box and press **Start camera**. A "Camera on" indicator and a **Stop camera** button stay visible while it runs.
 - **Camera only, no microphone.** The Electron permission handler grants a video-only request to the app's own local page and denies everything else.
-- **Processing.** Frames are processed by the Presage SmartSpectra SDK inside the app. The SDK contacts Presage to authenticate the API key and meter usage (scan credits).
-- **SDK telemetry is off.** The app passes `enableTelemetry: false`. Per Presage's documentation, SDK telemetry never includes video frames or vital signs.
-- **Storage: none.** Steady Hands writes nothing to disk: no video, no readings, no baselines, no scores, no logs. Everything is in memory and disappears when the window closes.
-- **Sharing: none.** No accounts, no analytics, no third-party services, no AI services.
-- **Retention and deletion.** Nothing is retained by the app, so there is nothing to delete. For data Presage holds about your API account, see Presage's privacy policy.
+- **Local video processing.** The Presage SmartSpectra SDK processes camera frames on the device; Chromebook mode also transfers frames between Chrome and the game over localhost. According to Presage, raw video and facial imagery are not transmitted to its services. The SDK contacts Presage for authentication, model delivery and usage metering (scan credits).
+- **Automatic Insights.** The SDK is configured for breathing and cardio metrics. During camera sessions, it automatically sends derived pulse, breathing and heart-rate variability measurements with request/session metadata to Presage for AI Insights; Presage uses Anthropic to process those readings. The game does not request or display AI Insights. Optional SDK telemetry is disabled (`enableTelemetry: false`), but this does not turn off automatic Insights, and Presage says Insights cannot currently be disabled. See the [SDK Insights documentation](https://presagetech.com/docs/smartspectra-sdk/llm-insights).
+- **Game storage.** The game does not save recordings, readings, baselines or scores. Its session state is held in memory. This is separate from the SDK provider's off-device processing and retention.
+- **Provider retention and deletion.** Presage's [SDK Privacy Policy](https://presagetech.com/legal/privacy-policy#b) describes retention of Insights requests and responses while the developer account is active and removal within 60 days of account closure, subject to the policy's exceptions. See that policy for data rights and contact information. If you do not want this processing, do not start camera mode; use keyboard mode instead (no sensing).
 - **API key.** Read from `SMARTSPECTRA_API_KEY` by the main process and handed only to the app's own page, or pasted and held in memory for the session.
 - **Not medical.** Pulse and breathing values are estimates used as game input. The game makes no health claims and does not diagnose anything.
+
+### Recording a demo
+
+For a public recording, show the dial, tumbler and game feedback without capturing the camera preview, numerical pulse delta, pairing link or API key. Turn off recorder camera and microphone overlays, crop or mask those regions, and review the exported video before sharing. A recording is separate from what the game itself retains. Do not claim live signal verification until a real, consented camera session has been tested.
 
 ## License
 
