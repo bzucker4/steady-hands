@@ -11,7 +11,7 @@
     "build:preload": "esbuild preload.js --bundle --outfile=dist/preload.js --platform=node --format=cjs --external:electron --log-level=warning",
     "build": "npm run build:renderer && npm run build:preload",
     "start": "npm run build && electron .",
-    "test": "node --test test/game.test.js test/signals.test.js",
+    "test": "node --test test/game.test.js test/signals.test.js test/bridge.test.js",
     "dist:win": "npm run build && electron-builder --win --x64"
   },
   "engines": {
@@ -30,6 +30,7 @@
     "productName": "Steady Hands",
     "files": [
       "main.js",
+      "bridge.js", "camera.html", "camera.js",
       "index.html",
       "styles.css",
       "dist/**",

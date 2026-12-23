@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Steady Hands | Camera</title>
+<h1>Steady Hands</h1>
+<p>Share live video with the game on this Chromebook? No audio or recording.
+Frames go to the local app over localhost. The SmartSpectra SDK processes frames locally and automatically sends derived pulse, breathing and heart-rate variability readings to Presage for AI Insights processed by Anthropic, even with optional telemetry off. Presage says raw video is not sent to its services. Continue only if you agreed to this processing in the game. Keep this window visible beside the game.</p>
+<button id="start">Share camera with Steady Hands</button>
+<button id="stop">Stop camera</button>
+<p role="status" id="status">Camera off</p>
+<video width="320" autoplay muted playsinline></video>
+<script src="/camera.js"></script>
+</html>
